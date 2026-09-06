@@ -1,16 +1,16 @@
 # FSX Telemetry
 
 ### Need to use 32-bit python for FSX SimConnect
-'''
+```
 $ uv venv --python cpython-3.11-windows-i686
 $ uv pip install -r requirements.txt
-'''
+```
 
 ### Check to make sure you're 32-bit:
-'''
+```
 $ python -c "import platform; print(platform.architecture())"
 ('32bit', 'WindowsPE')
-'''
+```
 
 ### SimConnect package installs 64bit dll, need 32bit dll located in folder, "SimConnect32bit"
 ```
