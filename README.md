@@ -6,7 +6,7 @@ $ uv venv --python cpython-3.11-windows-i686
 $ uv pip install -r requirements.txt
 ```
 
-### Check to make sure you're 32-bit:
+### Activate this venv and check to make sure you're 32-bit:
 ```
 $ python -c "import platform; print(platform.architecture())"
 ('32bit', 'WindowsPE')
@@ -32,6 +32,14 @@ Type "help", "copyright", "credits" or "license" for more information.
 >>>
 ```
 
+### Install as a kernel for use in jupyter notebook
+Python 32-bit is needed for FSX SimConnect logging only.
+Save the log as a csv and then use latest 64-bit python for generating report using Cartopy, Pandas, etc.
 
+```
+$ python -m ipykernel install --user --name my-32bit-env --display-name "Python 3.11 (32-bit)"
+```
+
+### Setup a environment for generating flight report
 
 
