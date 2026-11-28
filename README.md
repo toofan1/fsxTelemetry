@@ -34,12 +34,48 @@ Type "help", "copyright", "credits" or "license" for more information.
 
 ### Install as a kernel for use in jupyter notebook
 Python 32-bit is needed for FSX SimConnect logging only.
-Save the log as a csv and then use latest 64-bit python for generating report using Cartopy, Pandas, etc.
+Save the log as a csv and then use latest 64-bit python for generating report.
 
 ```
 $ python -m ipykernel install --user --name my-32bit-env --display-name "Python 3.11 (32-bit)"
 ```
 
-### Setup a environment for generating flight report
+### Setup a 64-bit python venv for generating flight report
+Use requirements_64.txt to install latest 64-bit python packages for generating flight report using Cartopy, Pandas, etc.
+
+### Using jupytext for clean git commits of notebook as a py file
+```
+$ jupytext --set-formats ipynb,py:percent dataqSimConnectDev.ipynb 
+```
+To get the notebook after pulling from repo
+```
+$ jupytext --update --to ipynb flightReportDev.py 
+```
+
+### To perform FSX telemetry logging from the bash command line
+
+using 32-bit python venv:
+```
+$ cd fsxTelemetry
+$ source .venv/bin/activate
+$ cd notebooks/acquiring
+$ python dataqSimConnectDev.py
+```
+
+Use Ctrl-C to stop logging.
+The log will be saved as simDataq.csv in current working directory.
+
+
+### To generate flight report from the bash command line
+
+using 64-bit python venv:
+```
+$ cd fsxTelemetry/notebooks/reporting
+$ python flightReportDev.py
+```
+
+flight_summary.pdf will be created
+
+
 
 

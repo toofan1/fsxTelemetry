@@ -26,12 +26,18 @@ import re
 
 
 # %%
+import shutil
+shutil.copy('../acquiring/simDataq.csv', 'foo.csv')
+
+# %%
 # to create a csv log file, start FSX, then run the following command in the shell:
 # $ python -m flightlog --output simDataq.csv --interval 1 --duration 3600
 
 
 # %%
-df = pd.read_csv('simDataq_20261006Z1144.csv', header=[0,1])
+#df = pd.read_csv('simDataq_20261006Z1144.csv', header=[0,1])
+
+df = pd.read_csv('foo.csv', header=[0,1])
 
 # %%
 df.columns
@@ -92,6 +98,11 @@ lon_filled = lon.interpolate(method='linear', limit_direction='both')
 
 # Assign back to DataFrame
 df_combined[('PLANE_LONGITUDE', 'Degrees')] = lon_filled
+
+# %%
+#[i for i in df.columns if re.search('VELOCITY_WORLD', i[0])]
+df_combined[[('PLANE_ALTITUDE', 'Feet'), ('PLANE_ALT_ABOVE_GROUND', 'Feet'), ('VELOCITY_WORLD_Y', 'Feet per second')]]
+
 
 # %%
 # List of major cities (name, lat, lon)
@@ -229,10 +240,10 @@ for name, lat_c, lon_c in cities:
         ax.plot(lon_c, lat_c, marker='o', color='black', markersize=5)
         ax.text(lon_c, lat_c, name, fontsize=8, color='black', verticalalignment='bottom')
 
-plt.show()
+#plt.show()
 
- # %%
- [columnName for columnName in df.columns if re.search('WEIGHT', columnName[0])]
+# %%
+[columnName for columnName in df.columns if re.search('WEIGHT', columnName[0])]
 
 
 # %%
@@ -391,7 +402,7 @@ axs[4].set_title('Fuel')
 axs[4].grid(True)
 
 plt.tight_layout()
-plt.show()
+#plt.show()
 
 # %%
 '''
@@ -440,7 +451,7 @@ with PdfPages('flight_summary.pdf') as pdf:
 #df.to_csv('simDataq_20261006Z1144.csv', index=False)
 
 # %%
-help(df.to_timestamp)
+#help(df.to_timestamp)
 
 
 # %%
