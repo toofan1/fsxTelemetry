@@ -247,7 +247,6 @@ for name, lat_c, lon_c in cities:
 
 
 # %%
-# %time
 # determine departure and arrival airports based on the first and last non-null values in the AI_TRAFFIC_CURRENT_AIRPORT column
 #df['AI_TRAFFIC_CURRENT_AIRPORT']
 # doesn't work for my setup, they were all NaN
@@ -270,9 +269,29 @@ a = a.sort_values(by='proximity')
 arrival_airport = a.iloc[0]['ICAO']
 
 # %%
+# Extract relevant columns
+time = df_combined[('timestamp', 'datetime')]
+flight_alt = df_combined[('PLANE_ALTITUDE', 'Feet')]
+ground_alt = flight_alt - df_combined[('PLANE_ALT_ABOVE_GROUND', 'Feet')]
+
+ground_speed = df_combined[('GROUND_VELOCITY', 'Knots')].fillna(0)
+
+# Calculate time deltas in seconds
+time_deltas = time.diff().dt.total_seconds().fillna(0)
+
+# Convert ground speed from knots to nautical miles per second
+ground_speed_nmps = ground_speed / 3600
+
+# Calculate incremental distances and cumulative distance
+incremental_distance = ground_speed_nmps * time_deltas
+cumulative_distance = np.cumsum(incremental_distance)
+cumulative_distance.iloc[end_idx]
+
+# %%
 PlaneInfo = {
     "Departure Airport": departure_airport,
     "Arrival Airport": arrival_airport,
+    "Distance - approx integrated (nm)": cumulative_distance.iloc[end_idx],
     "Zulu Departure Time": str(df_combined[('timestamp', 'datetime')].iloc[start_idx]),
     "Zulu Arrival Time": str(df_combined[('timestamp', 'datetime')].iloc[end_idx]),
     "Total Flight Duration": str(df_combined[('timestamp', 'datetime')].iloc[end_idx] - df_combined[('timestamp', 'datetime')].iloc[start_idx]),
@@ -317,23 +336,6 @@ for i in PlaneInfo:
 
 
 # %%
-# Extract relevant columns
-time = df_combined[('timestamp', 'datetime')]
-flight_alt = df_combined[('PLANE_ALTITUDE', 'Feet')]
-ground_alt = flight_alt - df_combined[('PLANE_ALT_ABOVE_GROUND', 'Feet')]
-
-ground_speed = df_combined[('GROUND_VELOCITY', 'Knots')].fillna(0)
-
-# Calculate time deltas in seconds
-time_deltas = time.diff().dt.total_seconds().fillna(0)
-
-# Convert ground speed from knots to nautical miles per second
-ground_speed_nmps = ground_speed / 3600
-
-# Calculate incremental distances and cumulative distance
-incremental_distance = ground_speed_nmps * time_deltas
-cumulative_distance = np.cumsum(incremental_distance)
-
 # Extract wind direction and speed columns
 wind_dir = df_combined[('AMBIENT_WIND_DIRECTION', 'Degrees')]
 wind_speed = df_combined[('AMBIENT_WIND_VELOCITY', 'Knots')]
