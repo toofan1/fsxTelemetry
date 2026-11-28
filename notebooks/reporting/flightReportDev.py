@@ -236,7 +236,32 @@ plt.show()
 
 
 # %%
+# %time
+# determine departure and arrival airports based on the first and last non-null values in the AI_TRAFFIC_CURRENT_AIRPORT column
+#df['AI_TRAFFIC_CURRENT_AIRPORT']
+# doesn't work for my setup, they were all NaN
+
+# so, let's use the first and last non-null values in the PLANE_LATITUDE and PLANE_LONGITUDE columns to determine the departure and arrival airports
+locAirplane = df[['PLANE_LATITUDE', 'PLANE_LONGITUDE']]
+startPt = locAirplane.loc[0]
+endPt = locAirplane.loc[len(locAirplane)-1]
+
+a = pd.read_csv('airports.csv')
+
+
+a['proximity'] = a.apply(lambda row: ((row['Latitude'] - startPt['PLANE_LATITUDE'])**2 + (row['Longitude'] - startPt['PLANE_LONGITUDE'])**2)**0.5, axis=1)
+a = a.sort_values(by='proximity')
+departure_airport = a.iloc[0]['ICAO']
+
+
+a['proximity'] = a.apply(lambda row: ((row['Latitude'] - endPt['PLANE_LATITUDE'])**2 + (row['Longitude'] - endPt['PLANE_LONGITUDE'])**2)**0.5, axis=1)
+a = a.sort_values(by='proximity')
+arrival_airport = a.iloc[0]['ICAO']
+
+# %%
 PlaneInfo = {
+    "Departure Airport": departure_airport,
+    "Arrival Airport": arrival_airport,
     "Zulu Departure Time": str(df_combined[('timestamp', 'datetime')].iloc[start_idx]),
     "Zulu Arrival Time": str(df_combined[('timestamp', 'datetime')].iloc[end_idx]),
     "Total Flight Duration": str(df_combined[('timestamp', 'datetime')].iloc[end_idx] - df_combined[('timestamp', 'datetime')].iloc[start_idx]),
@@ -270,7 +295,7 @@ atc_columns
 
 ai_columns = [columnName for columnName in df.columns if re.match('AI_', columnName[0]) or re.search("TITLE", columnName[0])]
 ai_columns
-df['AI_TRAFFIC_CURRENT_AIRPORT']
+df[('AI_TRAFFIC_CURRENT_AIRPORT', 'String')]
 
 
 # %%
